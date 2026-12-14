@@ -19,6 +19,8 @@ sliders of the hand poser can now be moved without lifting the headset.
 
 ## Get it
 
+The newest is **v1.17** (2026-12-14): [WindowView-v1.17.zip](https://github.com/TefMeister/window-view-vr/releases/download/v1.17/WindowView-v1.17.zip),
+check it against `SHA256SUMS.txt` on the [release page](https://github.com/TefMeister/window-view-vr/releases/tag/v1.17).
 Download the zip from [Releases](https://github.com/TefMeister/window-view-vr/releases), unzip it, right-click
 `install.ps1` and choose **Run with PowerShell**. A **Window View** icon appears on the desktop; no administrator rights
 are needed. Or build it yourself: `build.bat` (Visual Studio 2022 Build Tools for the layer; the app uses the C#
@@ -129,6 +131,12 @@ Again for 1.9 on the dev PC with the OpenXR Simulator, 2026-11-02, `[verified-nu
 `input_test.py` all six PASS (it now hides the three rows 1.7 adds by itself, and stops before typing unless the desk
 pointer is on Notepad, so a test can never type into another window); `view_test.py` D3D11 and D3D12 PASS, and again with
 `--actions`, `--actions --game-only` and `--room`.
+
+For the 1.17 download on the Build PC with the OpenXR Simulator, 2026-12-14, `[verified-numerically 2026-12-14]`:
+`WindowView.exe --selftest-keys` 86 checks PASS; `view_test.py` D3D11 and D3D12 PASS plain, `--room --keys` (D3D12)
+PASS, and `--actions --ctrl --keys` (D3D11) PASS three times running; its very first run, straight after the simulator
+started, missed the key flashes and buzzes once. 1.15 (tilt and turn) worn 2026-11-24 and 1.17 (no more flying
+windows) worn 2026-11-25 in Resident Evil Village.
 
 For 1.12 on the Developer PC with the OpenXR Simulator, 2026-11-14, `[verified-numerically 2026-11-14, n=1 each]`:
 `WindowView.exe --selftest-keys` 48 checks PASS (the keys block, the key map, the press catcher, the typing thread, both
