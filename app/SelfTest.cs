@@ -183,7 +183,8 @@ static partial class SelfTest {
         using (var q = new TypingQueue(sink, () => new IntPtr(42), h => { lock (lost) lost.Add(h); }, log)) { q.Add(Ks('Z', 0)); q.Flush(2000); }
         string lt = File.ReadAllText(log);
         Check("(d) a lost press tells its hand", lost.Count == 1 && lost[0] == 0);
-        Check("(d) the log says lost and why", lt.Contains("result=lost") && lt.Contains("why=the stand-in refused") && lt.Contains("hand=L") && lt.Contains("key=Z"));
+        Check("(d) the log says lost and why", lt.Contains("result=lost") && lt.Contains("why=the stand-in refused") && lt.Contains("hand=L"));
+        Check("(d) the log never says which key", !lt.Contains("key=") && !System.Text.RegularExpressions.Regex.IsMatch(lt, @"\bZ\b|0x5A\b"), lt);
         // (e) the log keeps the newest 2,000 lines once it passes 2,500
         log = TempLog();
         var old = new string[2600]; for (int i = 0; i < old.Length; ++i) old[i] = "old line " + i;
@@ -191,7 +192,15 @@ static partial class SelfTest {
         sink = new FakeSink();
         using (var q = new TypingQueue(sink, () => new IntPtr(42), h => { }, log)) { q.Add(Ks('N', 1)); q.Flush(2000); }
         var lines = File.ReadAllLines(log);
-        Check("(e) the log is trimmed to the newest 2,000 lines", lines.Length == 2000 && lines[lines.Length - 1].Contains("key=N"), "lines " + lines.Length);
+        Check("(e) the log is trimmed to the newest 2,000 lines", lines.Length == 2000 && lines[lines.Length - 1].Contains("result="), "lines " + lines.Length);
+        // (g) 1.18: a log of an older version, with the keys in it, is gone at the start, before anything is typed
+        log = TempLog();
+        File.WriteAllLines(log, new[] { "12:00:00.000  hand=R  key=S  press=1  wrote=2  lag=1ms  result=ok  why=" });
+        using (var q = new TypingQueue(new FakeSink(), () => new IntPtr(42), h => { }, log)) {
+            Check("(g) an old log with keys in it is deleted at the start", !File.Exists(log));
+            q.Add(Ks('S', 1)); q.Flush(2000);
+        }
+        Check("(g) and the new one has the press without the key", File.ReadAllLines(log).Length == 1 && !File.ReadAllText(log).Contains("key="));
         // (f) a new target is looked up in the background, before any key is typed to it
         sink = new FakeSink(); IntPtr tgt = new IntPtr(42);
         using (var q = new TypingQueue(sink, () => tgt, h => { }, TempLog())) {

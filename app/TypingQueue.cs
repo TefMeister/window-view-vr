@@ -4,7 +4,9 @@
 //   - the program behind a terminal window is looked up when the target window or its title changes, never on the way of
 //     a key; a write that fails is looked up again and retried ONCE; still failing, the press is lost: its hand is told
 //     (the layer flashes it red) and the log says why
-//   - every press gets a line in %APPDATA%\WindowViewVR\keys.log (the newest 2,000 kept), so a lost one can be traced
+//   - every press gets a line in %APPDATA%\WindowViewVR\keys.log (the newest 2,000 kept), so a lost one can be traced: when,
+//     which hand, how late, did it arrive. NEVER which key (1.18, 2026-12-25): up to 1.17 the key stood there too, and so
+//     would a password typed in VR. A log of that kind is deleted at the first start
 // The lookup is NOT repeated on a timer: it attaches to every program of the terminal in turn, and a process can be
 // attached to one console only, so it would stall typing every time it ran (the lateness this replaces).
 using System;
@@ -42,11 +44,13 @@ class TypingQueue : IDisposable {
     bool busy;
     IntPtr lastTarget = IntPtr.Zero; string lastTitle = null;
     int logLines = -1;
+    bool logClean;                          // no line of 1.12 to 1.17, with the key in it, is left in the log
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder s, int n);
 
     public TypingQueue(IKeySink sink, Func<IntPtr> target, Action<int> lost, string logPath) {
         this.sink = sink; this.target = target; this.lost = lost; this.logPath = logPath;
+        logClean = ForgetKeys();
         thread = new Thread(Loop) { IsBackground = true, Name = "Window View typing" };
         thread.Start();
     }
@@ -110,10 +114,11 @@ class TypingQueue : IDisposable {
     // ---- the press log ---------------------------------------------------------------------------------------------------
     void Log(KeyStroke k, int wroteMs, string result, string why) {
         if (logPath == null) return;
+        if (!logClean && !(logClean = ForgetKeys())) return;   // somebody holds the old log open: nothing is added to it
         try {
             string line = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "{0:HH:mm:ss.fff}  hand={1}  key={2}  press={3}  wrote={4}  lag={5}ms  result={6}  why={7}",
-                DateTime.Now, k.Hand == KeysShared.LEFT ? "L" : "R", KeyName(k), k.PressMs, wroteMs, wroteMs - k.PressMs, result, why);
+                "{0:HH:mm:ss.fff}  hand={1}  press={2}  wrote={3}  lag={4}ms  result={5}  why={6}",
+                DateTime.Now, k.Hand == KeysShared.LEFT ? "L" : "R", k.PressMs, wroteMs, wroteMs - k.PressMs, result, why);
             if (logLines < 0) logLines = File.Exists(logPath) ? File.ReadAllLines(logPath).Length : 0;
             File.AppendAllText(logPath, line + Environment.NewLine);
             if (++logLines > LOG_TRIM_AT) {
@@ -125,16 +130,12 @@ class TypingQueue : IDisposable {
             }
         } catch (IOException) { } catch (UnauthorizedAccessException) { }
     }
-    static string KeyName(KeyStroke k) {
-        string mods = (k.Ctrl ? "Ctrl+" : "") + (k.Shift ? "Shift+" : "");
-        uint v = k.Vk;
-        if ((v >= '0' && v <= '9') || (v >= 'A' && v <= 'Z')) return mods + (char)v;
-        switch (v) {
-        case 0x08: return mods + "Back"; case 0x09: return mods + "Tab"; case 0x0D: return mods + "Enter"; case 0x1B: return mods + "Esc";
-        case 0x20: return mods + "Space"; case 0x25: return mods + "Left"; case 0x26: return mods + "Up"; case 0x27: return mods + "Right";
-        case 0x28: return mods + "Down"; case 0x24: return mods + "Home"; case 0x23: return mods + "End"; case 0x2E: return mods + "Del";
-        }
-        return mods + "0x" + v.ToString("X2");
+    bool ForgetKeys() {
+        if (logPath == null) return true;
+        try {
+            if (File.Exists(logPath) && Array.Exists(File.ReadAllLines(logPath), l => l.Contains("  key="))) File.Delete(logPath);
+            return true;
+        } catch (IOException) { return false; } catch (UnauthorizedAccessException) { return false; }
     }
 }
 

@@ -141,7 +141,8 @@ def main():
     os.makedirs(appdata, exist_ok=True)
     layout, keylog = os.path.join(appdata, "layout.txt"), os.path.join(appdata, "keys.log")
     backup = open(layout, encoding="utf-8").read() if os.path.exists(layout) else None
-    log_start = len(open(keylog, encoding="utf-8").read().splitlines()) if os.path.exists(keylog) else 0
+    old = open(keylog, encoding="utf-8").read().splitlines() if os.path.exists(keylog) else []
+    log_start = 0 if any("  key=" in l for l in old) else len(old)     # 1.18 deletes a log that still has the keys in it
     procs, checks = [], {}
     try:
         # the throwaway target, first in the layout so no other row takes its window
@@ -206,6 +207,7 @@ def main():
         checks["the key after a 5 s pause within %d ms" % LAG_MAX_MS] = bool(lags) and lags[-1] <= LAG_MAX_MS
         log = open(keylog, encoding="utf-8").read().splitlines()[log_start:] if os.path.exists(keylog) else []
         checks["a log line per press, none lost"] = len(log) == len(expect) and not any("result=lost" in l for l in log)
+        checks["the log never says which key"] = not any("key=" in l for l in log)
         dl = [b - a_ for a_, b in zip(k0, k1)]
         print("layer: haptic_ok +%d, haptic_fail +%d, lit +%d, flash +%d" % tuple(dl))
         checks["the layer lit the keys and flashed the presses"] = dl[2] > 0 and dl[3] > 0

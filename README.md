@@ -19,8 +19,8 @@ sliders of the hand poser can now be moved without lifting the headset.
 
 ## Get it
 
-The newest is **v1.17** (2026-12-14): [WindowView-v1.17.zip](https://github.com/TefMeister/window-view-vr/releases/download/v1.17/WindowView-v1.17.zip),
-check it against `SHA256SUMS.txt` on the [release page](https://github.com/TefMeister/window-view-vr/releases/tag/v1.17).
+The newest is **v1.18** (2026-12-25): [WindowView-v1.18.zip](https://github.com/TefMeister/window-view-vr/releases/download/v1.18/WindowView-v1.18.zip),
+check it against `SHA256SUMS.txt` on the [release page](https://github.com/TefMeister/window-view-vr/releases/tag/v1.18).
 Download the zip from [Releases](https://github.com/TefMeister/window-view-vr/releases), unzip it, right-click
 `install.ps1` and choose **Run with PowerShell**. A **Window View** icon appears on the desktop; no administrator rights
 are needed. Or build it yourself: `build.bat` (Visual Studio 2022 Build Tools for the layer; the app uses the C#
@@ -63,7 +63,8 @@ v3.2; an old registration without the 32-bit copy stops 32-bit OpenXR games from
    **both hands type**, each with its own pointer on the keyboard. The key under a pointer lights up at once, a press
    flashes it (green; red if the key could not be delivered) and gives that hand a short buzz. A light pull counts (about a
    third of the trigger), a resting finger never repeats, and keys are typed on a thread of their own, so none are lost or
-   held back. Every press is written to `%APPDATA%\WindowViewVR\keys.log` (the newest 2,000), so a lost one can be traced.
+   held back. For every press a line goes to `%APPDATA%\WindowViewVR\keys.log` on your own PC (the newest 2,000), so a lost
+   one can be traced: when, which hand, how late, did it arrive. **Since 1.18 it never says which key** (see 16).
 11. New in 1.13 (Tefa: *"add left and right mouse to all and make the pointers dots with a laser line behind them. red for
    right, blue for left"*, and *"make all these windows act as well as the keyboard"*): while the controllers work the
    windows, **each hand has a laser**: a thin beam from the controller ending in a dot where it meets a window, **red for the
@@ -91,6 +92,10 @@ v3.2; an old registration without the 32-bit copy stops 32-bit OpenXR games from
    lower than 1.5 m on the desk, and never farther than 4 times the desk's distance. A window whose saved place is past
    those limits comes back straight ahead, facing you, the next time Window View starts. Checked without a game
    (`WindowView.exe --selftest-keys turns`: the old carry fails the new checks, this one passes); not worn yet.
+16. New in 1.18 (2026-12-25): **the keyboard no longer writes down which keys you type.** Up to 1.17 that log on your PC held the
+   keys themselves, so a password typed in VR stood in it as plain text. It was never sent anywhere. 1.18 leaves the key out and
+   deletes such an old log the first time it starts. **If you used an older version, please update** (or delete
+   `%APPDATA%\WindowViewVR\keys.log` yourself). Found by a Claude that read all our tools as a stranger.
 
 Windows come back where you left them next time (matched by program and title), from
 `%APPDATA%\WindowViewVR\layout.txt`.
@@ -131,6 +136,9 @@ Again for 1.9 on the dev PC with the OpenXR Simulator, 2026-11-02, `[verified-nu
 `input_test.py` all six PASS (it now hides the three rows 1.7 adds by itself, and stops before typing unless the desk
 pointer is on Notepad, so a test can never type into another window); `view_test.py` D3D11 and D3D12 PASS, and again with
 `--actions`, `--actions --game-only` and `--room`.
+
+For 1.18 (2026-12-25), `[verified-numerically 2026-12-25]`: `WindowView.exe --selftest-keys` 89 checks PASS, among them that the
+log never says which key and that an old log is deleted before anything is typed. Only the log changed; not worn in a headset yet.
 
 For the 1.17 download on the Build PC with the OpenXR Simulator, 2026-12-14, `[verified-numerically 2026-12-14]`:
 `WindowView.exe --selftest-keys` 86 checks PASS; `view_test.py` D3D11 and D3D12 PASS plain, `--room --keys` (D3D12)
