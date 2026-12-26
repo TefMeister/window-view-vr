@@ -276,6 +276,23 @@ the title decides, leading signs ignored.
 - Windows' pointer speed setting also scales the desk cursor.
 - Games with anti-cheat may refuse OpenXR layers.
 
+## Virus scanners may flag this download
+
+We asked about 74 virus scanners about this download (version v1.18, asked 2026-12-26). Most find nothing, and neither does Windows' own scanner. These flag it as possibly not safe:
+
+- `WindowView-v1.18.zip`: Bkav: W32.Malware.700138F0; Kingsoft: malware.kb.c.970; Malwarebytes: MachineLearning/Anomalous.100%
+
+Every label above is a general one, a guess from the file's shape, not the name of one particular known virus. Small, new programs without a paid maker's certificate get such labels, and so do tools that reach into a running game. We do not pay for a certificate, so this will likely stay.
+
+What you can do:
+
+- Read the source in this repository; the download is built from it.
+- Ask the scanners yourself: look the file's fingerprint (SHA-256) up at virustotal.com.
+- A newer version is a new file and can get other answers than the ones above.
+- If your own virus scanner stops it, do not switch the scanner off for us. Open an issue here instead.
+
+Fingerprint of `WindowView-v1.18.zip`: `b2f338eb4363821e7cede621a1363f13cd299448b8cb68c5cd536b30b11c1a78`
+
 ## Credit
 
 Built on the same two-part shape as [Hand Freeze](https://github.com/TefMeister/hand-freeze-vr).
